@@ -134,21 +134,27 @@ Sep 29 - Oct 4
 ## Nov 26 - ?
 18. Pomodoro timer
     18.1. Add timer to frontpage ./  22:21   26
-    18.2. modal window after pomodoro ending
-    18.3. redirecting to pomodoro timer after breaks
+    18.2. modal window after pomodoro ending ./   27
+    18.3. redirecting to pomodoro timer after breaks <---------- NEXT
     18.4. Add some details to frontpage
     18.5. Add notification like in pomofocus
+    18.6. Save timer stage ./ 20:02   27
+    18.7. Timer on the title of page ./ 20:07   27
+
 
 
 
 --------------------------------------------------------------------------------------------------
 
 Upgrades:
-    pomodoro timer
+    pomodoro timer  <-------------- DOING
     Finances bot's abilities
     monthly reports
     todoo auto delete every week
 
 Bugs:
-avatar expires every time      “/app/media/avatars/31016.jpg” does not exist
-send and resend verifier code in local
+- avatar expires every time      “/app/media/avatars/31016.jpg” does not exist
+- send and resend verifier code in local
+- create step goal "POST /goal/api/goals/ HTTP/1.1" 400 42
+        ValueError: 'Goal' instance needs to have a primary key value before this relationship can be used.
+        Blank not True fields exceptions

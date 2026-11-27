@@ -8,5 +8,7 @@ router.register('tg-profile', core_views.TelegramProfileViewSet, basename='tg-pr
 urlpatterns = [
     path('', core_views.frontpage, name='frontpage'),
     path('profile/', core_views.profile, name='profile'),
+    path('add-poma-timer/', core_views.add_poma_from_timer, name='add_poma_from_timer'),
     path('api/', include(router.urls)),
+
 ]

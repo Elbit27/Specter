@@ -2,7 +2,6 @@
 {% load static dict_extras %}
 
 {% block css %}
-    {{ block.super }}
     <link rel="stylesheet" type="text/css" href="{% static 'goal/css/goal_list.css' %}">
     <link rel="stylesheet" type="text/css" href="{% static 'goal/css/modal.css' %}">
 {% endblock %}
@@ -134,12 +133,6 @@
                     </div>
                     <div id="numeric-save-status" class="numeric-save-status"></div>
                 </div>
-
-
-
-
-
-
             </div>
             <div class="detail-goal-footer">
                 <div class="goal-actions">
@@ -149,7 +142,7 @@
         </div>
     </div>
 
-    <!-- Второе модальное окно для детального просмотра шага -->
+    <!-- Модальное окно для детального просмотра шага -->
     <div id="step-detail-modal" class="modal-overlay">
         <div class="modal-window">
             <div class="modal-header">

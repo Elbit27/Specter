@@ -50,9 +50,47 @@
             </div>
         </div>
     </div>
+
+
+    <!-- Модальное окно для выбора предмета добавления помидора -->
+    <div id="step-detail-modal" class="modal-overlay" data-api-url="{% url 'add_poma_from_timer' %}">
+        <div class="modal-window">
+            {% if request.user.is_authenticated %}
+                {% if items %}
+                    <div class="pomo-items-list" id="pomo-items-list">
+                        {% for item in items %}
+                            <label class="pomo-item-option">
+                                <input type="radio" name="selected_item" value="{{ item.id }}">
+                                <span class="pomo-item-name">{{ item.name|truncatechars:32 }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+
+                    <div id="pomo-modal-status" class="pomo-modal-status"></div>
+
+                    <div class="step-save-wrapper">
+                        <button type="button" id="save-step-desc-btn" class="btn-add-goal btn-save-step">
+                            Сохранить Poma
+                        </button>
+                    </div>
+                {% else %}
+                    <p class="pomo-empty-text">У вас пока нет предметов в расписании.</p>
+                    <a href="{% url 'add-item' %}" class="btn-add-goal btn-save-step text-center text-decoration-none d-block">
+                        Добавить предмет
+                    </a>
+                {% endif %}
+            {% else %}
+                <p class="pomo-empty-text">Войдите в аккаунт, чтобы сохранять помидорки в расписание.</p>
+                <a href="{% url 'account_login' %}" class="btn-add-goal btn-save-step text-center text-decoration-none d-block">
+                    Войти
+                </a>
+            {% endif %}
+        </div>
+    </div>
 </section>
 
 <script src="{% static 'core/js/frontpage.js' %}"></script>
+<script src="{% static 'core/js/add_poma_modal.js' %}"></script>
 
 {% endblock %}
 

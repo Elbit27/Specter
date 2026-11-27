@@ -1,16 +1,45 @@
-from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
-from rest_framework.permissions import IsAuthenticated
+from . import serializers
+import json
 
-from profiles.models import TelegramProfile, Avatar
+from django.http.response import JsonResponse
+from django.shortcuts import render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_required
+
+from rest_framework.permissions import IsAuthenticated
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.decorators import action
-from . import serializers
+
+from schedule.models import Item, Poma
+from profiles.models import TelegramProfile, Avatar
+
+
 
 
 def frontpage(request):
-    return render(request, 'core/frontpage.html')
+    items = Item.objects.all().filter(user=request.user, is_archived=False).order_by('-created_at')
+    return render(request, 'core/frontpage.html', {'items': items})
+
+
+@login_required
+@require_POST
+def add_poma_from_timer(request):
+    try:
+        data = json.loads(request.body)
+        item_id = data.get('item_id')
+        item = Item.objects.get(id=item_id, user=request.user)
+
+        day_name = timezone.localtime().strftime('%A')
+        Poma.objects.create(item=item, day=day_name)
+
+        return JsonResponse({'status': 'ok', 'item_name': item.name})
+    except Item.DoesNotExist:
+        return JsonResponse({'status': 'error', 'message': 'Предмет не найден'}, status=404)
+    except Exception as e:
+        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+
 
 @login_required
 def profile(request):

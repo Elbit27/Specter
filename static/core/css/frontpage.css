@@ -211,3 +211,149 @@
     color: var(--bg-paper);
     transform: translateY(-1px);
 }
+
+
+
+
+/* Модальное окно выбора предмета */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(28, 33, 40, 0.75);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal-window {
+    width: 100%;
+    max-width: 420px;
+    background-color: var(--bg-paper);
+    border: 1px solid rgba(28, 33, 40, 0.15);
+    border-radius: 18px;
+    overflow: hidden;
+    color: var(--ink-dark);
+    box-shadow: 0 24px 48px rgba(28, 33, 40, 0.28);
+    animation: modalPop 0.2s ease;
+}
+
+@keyframes modalPop {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-header {
+    background-color: var(--ink-dark);
+    color: var(--bg-paper);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.modal-header h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.modal-close-btn {
+    background: none;
+    border: none;
+    color: rgba(247, 247, 245, 0.7);
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+}
+
+.modal-close-btn:hover {
+    color: var(--bg-paper);
+}
+
+.modal-body {
+    padding: 22px 20px;
+}
+
+.pomo-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 240px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+}
+
+.pomo-item-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(28, 33, 40, 0.14);
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.15s ease;
+}
+
+.pomo-item-option:hover {
+    border-color: var(--accent-blue);
+    background-color: rgba(63, 98, 252, 0.06);
+}
+
+.pomo-item-option input[type="radio"] {
+    accent-color: var(--accent-blue);
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.pomo-item-option:has(input:checked) {
+    border-color: var(--accent-blue);
+    background-color: rgba(63, 98, 252, 0.1);
+    color: var(--accent-blue);
+    font-weight: 600;
+}
+
+.btn-save-step {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--accent-blue);
+    color: var(--bg-paper);
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.btn-save-step:hover:not(:disabled) {
+    box-shadow: 0 8px 20px rgba(63, 98, 252, 0.35);
+    transform: translateY(-1px);
+}
+
+.btn-save-step:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.pomo-modal-status {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent-blue);
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.pomo-empty-text {
+    color: rgba(28, 33, 40, 0.7);
+    text-align: center;
+    margin-bottom: 16px;
+}
