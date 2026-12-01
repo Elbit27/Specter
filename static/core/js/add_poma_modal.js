@@ -23,17 +23,23 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function openPomaModal() {
+        isAwaitingBreak = true;
         if (modalStatus) modalStatus.textContent = "";
         modal.classList.add("active");
     }
 
     function closePomaModal() {
         modal.classList.remove("active");
+        if (isAwaitingBreak) {
+            isAwaitingBreak = false;
+            window.dispatchEvent(new Event("pomodoro:startBreak"));
+        }
     }
 
-    window.addEventListener("pomodoro:completed", () => {
-        openPomaModal();
-    });
+
+
+    window.addEventListener("pomodoro:completed", openPomaModal);
+
 
     if (closeModalBtn) {
         closeModalBtn.addEventListener("click", closePomaModal);

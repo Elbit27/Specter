@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const tabs = document.querySelectorAll(".pomo-tab");
 
     const STORAGE_KEY = "specter_pomo_state";
+    const CYCLE_KEY = 'specter_pomo_cycle'
 
     let currentMinutes = 60;
     let totalSeconds = currentMinutes * 60;
@@ -43,11 +44,17 @@ document.addEventListener("DOMContentLoaded", () => {
             const ctx = new (window.AudioContext || window.webkitAudioContext)();
             if (ctx.state === "suspended") ctx.resume();
 
+            const step = 0.22; // Темп (интервал между нотами в секундах)
             const pattern = [
-                { freq: 659.25, time: 0.00, dur: 0.35 },
-                { freq: 880.00, time: 0.14, dur: 0.65 },
-                { freq: 659.25, time: 0.90, dur: 0.35 },
-                { freq: 880.00, time: 1.04, dur: 0.85 },
+                { freq: 659.25, time: step * 0, dur: 0.30 }, // Ми (E5)
+                { freq: 622.25, time: step * 1, dur: 0.30 }, // Ре# (D#5)
+                { freq: 659.25, time: step * 2, dur: 0.30 }, // Ми (E5)
+                { freq: 622.25, time: step * 3, dur: 0.30 }, // Ре# (D#5)
+                { freq: 659.25, time: step * 4, dur: 0.30 }, // Ми (E5)
+                { freq: 493.88, time: step * 5, dur: 0.30 }, // Си (B4)
+                { freq: 587.33, time: step * 6, dur: 0.30 }, // Ре (D5)
+                { freq: 523.25, time: step * 7, dur: 0.30 }, // До (C5)
+                { freq: 440.00, time: step * 8, dur: 0.95 }, // Ля (A4) — финальная протяжная нота
             ];
 
             pattern.forEach(({ freq, time, dur }) => {
@@ -80,6 +87,38 @@ document.addEventListener("DOMContentLoaded", () => {
         if (shouldSave) saveState();
     }
 
+    function switchModeByIndex(tabIndex, autoStart = true) {
+        const targetTab = tabs[tabIndex] || tabs[0];
+        currentMinutes = targetTab ? Number(targetTab.dataset.minutes) : 60;
+        totalSeconds = currentMinutes * 60;
+        timeLeft = totalSeconds;
+
+        tabs.forEach((tab, idx) => {
+            tab.classList.toggle("active", idx === tabIndex);
+        });
+
+        if (autoStart) {
+            endTime = Date.now() + timeLeft * 1000;
+            startInterval();
+            saveState();
+        } else {
+            localStorage.removeItem(STORAGE_KEY);
+        }
+
+        updateUI();
+    }
+
+    function startNextBreak() {
+        const completedCount = (Number(localStorage.getItem(CYCLE_KEY)) || 0) + 1;
+        localStorage.setItem(CYCLE_KEY, String(completedCount));
+
+        const breakTabIndex = completedCount % 3 === 0 ? 2 : 1;
+        switchModeByIndex(breakTabIndex, true);
+    }
+
+    // Слушаем закрытие модалки (после сохранения или крестика) -> запускаем перерыв
+    window.addEventListener("pomodoro:startBreak", startNextBreak);
+
     function startInterval() {
         toggleBtn.textContent = "Пауза";
         toggleBtn.classList.add("is-running");
@@ -91,15 +130,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 timeLeft = remaining;
                 updateUI();
             } else {
+                const finishedMinutes = currentMinutes;
                 timeLeft = 0;
                 stopTimer(false);
                 updateUI();
                 localStorage.removeItem(STORAGE_KEY);
                 playNotificationSound();
-                window.dispatchEvent(new Event("pomodoro:completed"));
 
+                if (finishedMinutes === 1) {
+                    window.dispatchEvent(new CustomEvent("pomodoro:completed"));
+                } else {
+                    switchModeByIndex(0, true);
+                }
             }
-        }, 250); // Проверка 4 раза в секунду для плавности и точности
+        }, 250);
     }
 
     function restoreState() {
@@ -108,11 +152,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             const state = JSON.parse(raw);
-            currentMinutes = state.currentMinutes || 60;
-            totalSeconds = state.totalSeconds || currentMinutes * 60;
+            currentMinutes = Number(state.currentMinutes) || 60;
+            totalSeconds = Number(state.totalSeconds) || currentMinutes * 60;
 
             tabs.forEach((tab) => {
-                const isMatch = parseInt(tab.dataset.minutes, 10) === currentMinutes;
+                const isMatch = Number(tab.dataset.minutes) === currentMinutes;
                 tab.classList.toggle("active", isMatch);
             });
 
@@ -123,12 +167,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     endTime = state.endTime;
                     startInterval();
                 } else {
-                    // Время вышло, пока пользователь был на другой странице
-                    timeLeft = totalSeconds;
-                    localStorage.removeItem(STORAGE_KEY);
+                    switchToPomodoro(false);
                 }
             } else {
-                // Таймер стоял на паузе
                 timeLeft = typeof state.timeLeft === "number" ? state.timeLeft : totalSeconds;
             }
         } catch (e) {
@@ -161,7 +202,7 @@ document.addEventListener("DOMContentLoaded", () => {
             tab.classList.add("active");
 
             stopTimer(false);
-            currentMinutes = parseInt(tab.dataset.minutes, 10);
+            currentMinutes = Number(tab.dataset.minutes);
             totalSeconds = currentMinutes * 60;
             timeLeft = totalSeconds;
             localStorage.removeItem(STORAGE_KEY);

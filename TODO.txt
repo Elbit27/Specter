@@ -131,25 +131,24 @@ Sep 29 - Oct 4
         17.2.2. Add todo_service  ./   19:22 26
 
 
-## Nov 26 - ?
-18. Pomodoro timer
+## Nov 26 - Dec 1
+18. Pomodoro timer ./
     18.1. Add timer to frontpage ./  22:21   26
     18.2. modal window after pomodoro ending ./   27
-    18.3. redirecting to pomodoro timer after breaks <---------- NEXT
-    18.4. Add some details to frontpage
-    18.5. Add notification like in pomofocus
-    18.6. Save timer stage ./ 20:02   27
-    18.7. Timer on the title of page ./ 20:07   27
-
-
+    18.3. redirecting to pomodoro timer after breaks ./
+        18.3.1. modal popping out only after pomo timer ending ./  10:43  1
+        18.3.2. redirect from breaks to pomo mode ./   10:32  1
+        18.3.3. redirect from pomo timer ending to breaks ./   16:38  1
+    18.4. Add notification like in pomofocus ./   15:52  1
+    18.5. Save timer stage ./ 20:02   27
+    18.6. Timer on the title of page ./ 20:07   27
 
 
 --------------------------------------------------------------------------------------------------
 
 Upgrades:
-    pomodoro timer  <-------------- DOING
     Finances bot's abilities
-    monthly reports
+    monthly reports  <-------------- DOING
     todoo auto delete every week
 
 Bugs:
@@ -158,3 +157,4 @@ Bugs:
 - create step goal "POST /goal/api/goals/ HTTP/1.1" 400 42
         ValueError: 'Goal' instance needs to have a primary key value before this relationship can be used.
         Blank not True fields exceptions
+-
