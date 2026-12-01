@@ -144,6 +144,13 @@ Sep 29 - Oct 4
     18.6. Timer on the title of page ./ 20:07   27
 
 
+## Nov 26 - Dec 1
+19. Monthly reports
+    19.1. contents of the monthly reports
+    19.2. every month send to telegram
+    19.3. separate page
+
+
 --------------------------------------------------------------------------------------------------
 
 Upgrades:

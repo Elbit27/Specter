@@ -137,7 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 localStorage.removeItem(STORAGE_KEY);
                 playNotificationSound();
 
-                if (finishedMinutes === 1) {
+                if (finishedMinutes === 60) {
                     window.dispatchEvent(new CustomEvent("pomodoro:completed"));
                 } else {
                     switchModeByIndex(0, true);
