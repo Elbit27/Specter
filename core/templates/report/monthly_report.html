@@ -1,0 +1,97 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}{{ month_name }} {{ year }} — Отчёт Specter{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'report/css/monthly_report.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="monthly-wrapper">
+    <div class="monthly-container">
+
+        <!-- Верхняя панель переключения месяца -->
+        <div class="month-switcher">
+            <a href="?year={{ prev_year }}&month={{ prev_month }}" class="month-arrow" title="Предыдущий месяц">
+                &#9664;
+            </a>
+
+            <div class="month-title">
+                <span>{{ month_name }}</span>
+                <small>{{ year }}</small>
+            </div>
+
+            {% if has_next %}
+                <a href="?year={{ next_year }}&month={{ next_month }}" class="month-arrow" title="Следующий месяц">
+                    &#9654;
+                </a>
+            {% else %}
+                <span class="month-arrow disabled">&#9654;</span>
+            {% endif %}
+        </div>
+
+        <!-- Центральный блок со средним показателем -->
+        <div class="average-hero">
+            {% if average_poma_per_day %}
+                <div class="average-number">{{ average_poma_per_day }}</div>
+                <div class="average-caption">On average tomatoes a day</div>
+            {% else %}
+                <div class="empty-joke">Жок го родной!</div>
+                <div class="average-caption">За этот месяц помидорок ещё нет</div>
+            {% endif %}
+        </div>
+
+        <!-- Таблица предметов и количества помидорок -->
+        {% if items_stats %}
+            <div class="monthly-table-card">
+                <table class="monthly-table">
+                    <thead>
+                        <tr>
+                            <th>Предмет / Проект</th>
+                            <th class="text-end">Poma</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in items_stats %}
+                            <tr>
+                                <td class="item-name-cell">{{ row.item__name }}</td>
+                                <td class="item-count-cell">{{ row.count }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        <!-- Блок завершённых целей месяца -->
+        {% if completed_goals %}
+            <div class="completed-goals-section">
+                <div class="goals-section-header">
+                    <h3>Завершённые цели</h3>
+                    <span class="goals-count-badge">{{ completed_goals|length }}</span>
+                </div>
+
+                <div class="goals-cards-list">
+                    {% for goal in completed_goals %}
+                        <div class="completed-goal-card">
+                            <div class="goal-card-top">
+                                <span class="goal-check-icon">&#10003;</span>
+                                <span class="goal-title-text">{{ goal.title }}</span>
+                            </div>
+
+                            {% if goal.prize %}
+                                <div class="goal-prize-row">
+                                    <span class="prize-label">Награда:</span>
+                                    <span class="prize-value">{{ goal.prize }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

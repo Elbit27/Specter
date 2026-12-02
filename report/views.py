@@ -3,19 +3,22 @@ from rest_framework.response import Response
 from django.db.models import Count
 from datetime import timedelta, date
 from django.utils import timezone
-from schedule.models import Poma  # если у тебя модель так называется
+from schedule.models import Poma
 from django.shortcuts import render
-from django.db.models.functions import ExtractWeekDay
 import calendar
+from django.contrib.auth.decorators import login_required
+from django.db.models.functions import TruncDate
+from goal.models import Goal
+
 
 
 
 def report_page(request):
-    return render(request, 'core/report.html')
+    return render(request, 'report/report.html')
 
 
-from django.db.models.functions import TruncDate
 
+@login_required
 @api_view(['GET'])
 def report_data(request):
     period = request.GET.get('period', 'week')
@@ -64,6 +67,7 @@ def report_data(request):
     return Response(result)
 
 
+@login_required
 @api_view(['GET'])
 def report_detail(request):
     # Добавляем select_related, чтобы избежать проблемы N+1 запросов
@@ -80,3 +84,57 @@ def report_detail(request):
             "duration": 60
         })
     return Response(result)
+
+
+@login_required
+def monthly_report(request):
+    now = timezone.localtime()
+    last_month_date = now.replace(day=1) - timedelta(days=1)
+
+    year = int(request.GET.get('year', last_month_date.year))
+    month = int(request.GET.get('month', last_month_date.month))
+
+    # 1. Помидорки за выбранный месяц
+    pomas = Poma.objects.select_related('item').filter(
+        item__user=request.user,
+        created_at__year=year,
+        created_at__month=month,
+    )
+
+    total_pomas = pomas.count()
+    day_count = calendar.monthrange(year, month)[1]
+    average_poma_per_day = round(total_pomas / day_count, 1) if total_pomas > 0 else 0
+
+    items_stats = (
+        pomas.values('item__name')
+        .annotate(count=Count('id'))
+        .order_by('-count')
+    )
+
+    # 2. Завершённые за этот месяц цели
+    completed_goals = Goal.objects.filter(
+        user=request.user,
+        is_archived=True,
+        updated_at__year=year,
+        updated_at__month=month,
+    ).order_by('-updated_at')
+
+    # Навигация по месяцам
+    current_month_start = date(year, month, 1)
+    prev_month_date = current_month_start - timedelta(days=1)
+    next_month_date = (current_month_start + timedelta(days=32)).replace(day=1)
+    has_next = next_month_date <= now.date().replace(day=1)
+    month_name = current_month_start.strftime('%B')
+
+    return render(request, 'report/monthly_report.html', {
+        'month_name': month_name,
+        'year': year,
+        'average_poma_per_day': average_poma_per_day,
+        'items_stats': items_stats,
+        'completed_goals': completed_goals,
+        'prev_year': prev_month_date.year,
+        'prev_month': prev_month_date.month,
+        'next_year': next_month_date.year,
+        'next_month': next_month_date.month,
+        'has_next': has_next,
+    })
